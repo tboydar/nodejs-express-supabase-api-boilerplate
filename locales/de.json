@@ -84,7 +84,7 @@
     "payment_method": "Zahlungsmethode",
     "order_summary": "Bestellübersicht",
     "place_order": "Bestellung aufgeben",
-    "same_as_shipping": "Gleich wie Lieferadresse"
+    "same_as_shipping": "Wie die Lieferadresse"
   },
   "orders": {
     "title": "Meine Bestellungen",
@@ -113,7 +113,7 @@
     "login_success": "Anmeldung erfolgreich",
     "register_success": "Registrierung erfolgreich",
     "logout_success": "Abmeldung erfolgreich",
-    "invalid_credentials": "Ungültige E-Mail oder Passwort",
+    "invalid_credentials": "Ungültige E-Mail-Adresse oder ungültiges Passwort",
     "email_exists": "E-Mail bereits vorhanden",
     "forgot_password": "Passwort vergessen?"
   },

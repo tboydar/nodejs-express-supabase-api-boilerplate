@@ -25,19 +25,19 @@ const errorHandler = (err, req, res, next) => {
     console.error('Error:', err);
   }
 
-  // Mongoose bad ObjectId
+  // Handle CastError as a missing resource
   if (err.name === 'CastError') {
     const message = 'Resource not found';
     error = new AppError(message, 404);
   }
 
-  // Mongoose duplicate key
+  // Handle duplicate key errors
   if (err.code === 11000) {
     const message = 'Duplicate field value entered';
     error = new AppError(message, 400);
   }
 
-  // Mongoose validation error
+  // Handle validation errors
   if (err.name === 'ValidationError') {
     const message = Object.values(err.errors).map(val => val.message);
     error = new AppError(message, 400);

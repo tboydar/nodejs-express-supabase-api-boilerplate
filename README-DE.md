@@ -1,20 +1,26 @@
 # E-Commerce Demo API
 
-Eine produktionsbereite E-Commerce-Backend-API, entwickelt mit Node.js, Express.js, PostgreSQL und Supabase. Dieses Projekt demonstriert ein vollständiges E-Commerce-Backend mit Produktverwaltung, Benutzerauthentifizierung, Warenkorb und Bestellverwaltung.
+[English](README.md) | [正體中文](README-zh.md) | [Deutsch](README-DE.md)
+
+Eine E-Commerce-Backend-API als Demo/Boilerplate, entwickelt mit Node.js, Express.js, PostgreSQL, Drizzle ORM und Supabase. Das Projekt enthält Produkt- und Kategorieverwaltung, Benutzerauthentifizierung, Warenkorb, Bestellverwaltung, Datenbankmigrationen, Seed-Daten, Tests sowie einen noch unvollständigen mehrsprachigen serverseitig gerenderten Storefront-Bereich.
+
+Dieses Repository ist als Lernprojekt und Boilerplate gedacht, nicht als produktionsreife Commerce-Plattform.
 
 ## 🚀 Funktionen
 
 ### Kern E-Commerce-Funktionalität
 - **Produktverwaltung**: CRUD-Operationen, Kategorien, Lagerverfolgung
-- **Benutzerauthentifizierung**: Registrierung, Anmeldung mit Supabase Auth
+- **Benutzerauthentifizierung**: Registrierung, Anmeldung, Refresh-Token, Profilverwaltung
 - **Warenkorb**: Artikel hinzufügen/entfernen, Mengenverwaltung
 - **Bestellverwaltung**: Bestellungen aufgeben, Bestellhistorie, Statusverfolgung
-- **Mock-Zahlung**: Simulierte Zahlungsabwicklung für Demo-Zwecke
+- **Mock-Zahlungsstatus**: Simulierte Zahlungsstatus für Demo-Zwecke
+- **Mehrsprachige Inhalte**: Übersetzungstabellen und Locale-Dateien für Englisch, Traditionelles Chinesisch und Deutsch
 
 ### Technische Funktionen
-- **RESTful API-Design**: Saubere, konsistente API-Endpunkte
-- **Datenbank-Migrationen**: PostgreSQL-Schema-Management mit node-pg-migrate
-- **Authentifizierung**: JWT-basierte Authentifizierung mit Supabase
+- **RESTful API-Design**: Versionierte Endpunkte unter `/api/v1`
+- **Drizzle ORM**: Typbewusste Schema-Definitionen und Query Builder
+- **Datenbank-Migrationen**: SQL-Migrationsdateien, verwaltet mit node-pg-migrate
+- **Authentifizierung**: JWT-Authentifizierungs-Middleware; Schema-Design ist Supabase-kompatibel
 - **Request-Validierung**: Eingabevalidierung und Bereinigung
 - **Fehlerbehandlung**: Zentralisierte Fehlerbehandlungs-Middleware
 - **Tests**: Umfassende Testsuite mit Jest und Supertest
@@ -23,9 +29,9 @@ Eine produktionsbereite E-Commerce-Backend-API, entwickelt mit Node.js, Express.
 ## 🛠️ Tech-Stack
 
 - **Backend**: Node.js, Express.js
-- **Datenbank**: PostgreSQL (über Supabase)
-- **Authentifizierung**: Supabase Auth
-- **ORM**: Drizzle ORM (typsicher)
+- **Datenbank**: PostgreSQL (lokal, selbst gehostet oder Supabase)
+- **Authentifizierung**: JWT mit Supabase-kompatiblem Schema-Design
+- **ORM**: Drizzle ORM (schema-orientiert)
 - **Tests**: Jest, Supertest
 - **Paketmanager**: pnpm
 - **Containerisierung**: Docker & Docker Compose
@@ -34,7 +40,7 @@ Eine produktionsbereite E-Commerce-Backend-API, entwickelt mit Node.js, Express.
 ## 📦 Schnellstart
 
 ### Voraussetzungen
-- Node.js (v16 oder höher)
+- Node.js 16+ (Node.js 18 oder höher empfohlen)
 - pnpm
 - Docker & Docker Compose (für lokale Entwicklung)
 
@@ -57,24 +63,32 @@ Eine produktionsbereite E-Commerce-Backend-API, entwickelt mit Node.js, Express.
    # Bearbeiten Sie .env mit Ihrer Konfiguration
    ```
 
-4. **Mit Docker starten (Empfohlen)**
+4. **PostgreSQL starten**
+
+   Für die aktuellen Migrationen benötigen Sie eine Supabase-kompatible PostgreSQL-Datenbank. Der Compose-Service kann weiterhin eine reine lokale PostgreSQL-Instanz für Experimente bereitstellen:
    ```bash
-   docker-compose up
+   docker compose up -d postgres
    ```
 
-   Oder **lokal starten**:
+   Die Compose-Datenbank verwendet diese lokale Verbindungszeichenfolge:
+   ```
+   postgresql://postgres:postgres@localhost:5432/ecommerce_db
+   ```
+
+5. **Migrationen ausführen und Demo-Daten laden**
    ```bash
-   # Datenbank-Migrationen ausführen
    pnpm migrate:up
-   
-   # Datenbank mit Mock-Daten befüllen
    pnpm db:seed
-   
-   # Entwicklungsserver starten
+   ```
+
+   Wichtig: Die aktuellen SQL-Migrationen verweisen auf Supabases Tabelle `auth.users`. Sie sind für eine Supabase-kompatible Datenbank vorgesehen und laufen gegen eine reine PostgreSQL-Datenbank nur dann unverändert, wenn entsprechende `auth`-Schema-Objekte vorhanden sind.
+
+6. **Entwicklungsserver starten**
+   ```bash
    pnpm dev
    ```
 
-Die API ist verfügbar unter `http://localhost:3000`
+Der Health-Check ist unter `http://localhost:3000/health` verfügbar; API-Routen liegen unter `http://localhost:3000/api/v1`.
 
 ## 🔧 Verfügbare Skripte
 
@@ -144,8 +158,8 @@ Authorization: Bearer <ihr-jwt-token>
 #### Warenkorb
 - `GET /cart` - Warenkorb-Inhalt abrufen
 - `POST /cart` - Artikel zum Warenkorb hinzufügen
-- `PUT /cart/:id` - Artikelmenge im Warenkorb aktualisieren
-- `DELETE /cart/:id` - Artikel aus Warenkorb entfernen
+- `PUT /cart/:itemId` - Artikelmenge im Warenkorb aktualisieren
+- `DELETE /cart/:itemId` - Artikel aus Warenkorb entfernen
 
 #### Bestellungen
 - `POST /orders` - Neue Bestellung erstellen
@@ -163,12 +177,59 @@ Authorization: Bearer <ihr-jwt-token>
 - **order_items** - Bestellpositionen
 
 ### Drizzle ORM Vorteile
-- **Typsicherheit** - TypeScript-first Design für weniger Laufzeitfehler
+- **Schema-orientiert** - Zentrale Tabellendefinitionen für konsistente Datenzugriffe
 - **Performance** - SQL-nahe Performance mit optimierten Abfragen
 - **Entwicklererfahrung** - Ausgezeichnete Autovervollständigung und Drizzle Studio
 - **Flexibilität** - Unterstützt komplexe Abfragen und native SQL
 
+## 📁 Projektstruktur
+
+```text
+.
+├── src/
+│   ├── config/          # Umgebungs-, Datenbank-, Drizzle- und Supabase-Konfiguration
+│   ├── controllers/     # Request-Handler für Auth, Produkte, Warenkorb und Bestellungen
+│   ├── middleware/      # Authentifizierung, Validierung, i18n und Fehlerbehandlung
+│   ├── models/          # Drizzle-Schema und Datenzugriffsmodelle
+│   ├── routes/          # API- und serverseitig gerenderte Web-Routen
+│   ├── utils/           # JWT-Hilfsfunktionen
+│   ├── views/           # EJS-Layouts, -Seiten und -Partials
+│   └── index.js         # Einstiegspunkt der Express-Anwendung
+├── migrations/          # SQL-Datenbankmigrationen
+├── seeds/               # Demo-Seed-Daten
+├── tests/               # Jest-Modell- und Integrationstests
+├── scripts/             # Setup- und Test-Hilfsskripte
+├── locales/             # i18n-Locale-Dateien
+├── docker-compose.yml   # Lokale PostgreSQL/API-Services
+├── Dockerfile           # Container-Image-Definition
+└── .env.example         # Umgebungsvariablen-Vorlage
+```
+
+## 🐳 Docker-Hinweise
+
+Der PostgreSQL-Service kann allein für Experimente gestartet werden – oder für die Entwicklung, nachdem die unten beschriebene Schema-Diskrepanz behoben wurde:
+
+```bash
+docker compose up -d postgres
+docker compose down
+```
+
+Das Repository verwendet pnpm und enthält `pnpm-lock.yaml`; einige Docker- bzw. Helper-Skripte nutzen jedoch noch npm. Bis diese Paketmanager-Diskrepanz behoben ist, sollte der vollständige `docker-compose up`-Workflow für die API als experimentell gelten.
+
+## ⚠️ Aktuell bekannte Implementierungslücken
+
+Dieses Repository ist ein brauchbarer Ausgangspunkt, sollte aber erst nach Auflösung der folgenden Inkonsistenzen als durchgehend lauffähige Anwendung betrachtet werden:
+
+- Die SQL-Migrationen verwenden ein Supabase-kompatibles `profiles`/`auth.users`-Design, während `src/models/users.js` eine separate `users`-Tabelle mit Passwort- und E-Mail-Verifizierungsspalten erwartet.
+- Mehrere serverseitig gerenderte Routen verweisen auf noch nicht vorhandene EJS-Templates.
+- Der vollständige Docker-/Helper-Script-Workflow mischt pnpm und npm, obwohl das Repository `pnpm-lock.yaml` als Lockfile enthält.
+- Das Layout verweist auf `/js/app.js`, aber es ist derzeit kein entsprechendes öffentliches JavaScript-Asset enthalten.
+- Die Jest-Konfiguration ist sowohl in `jest.config.js` als auch im `jest`-Schlüssel in `package.json` doppelt vorhanden; Jest beendet sich daher bereits vor der Testausführung, bis eine Quelle ausgewählt oder entfernt wird.
+- ESLint meldet derzeit fehlende Imports in `src/models/categories.js` und `src/models/profiles.js` sowie weitere Unused-Variable-Fehler.
+
 ## 🧪 Tests
+
+Die Tests verwenden eine reale PostgreSQL-Datenbank über Drizzle. Erstellen Sie vor dem Ausführen eine Testdatenbank und konfigurieren Sie eine Test-`DATABASE_URL`.
 
 Vollständige Testsuite ausführen:
 ```bash
@@ -248,7 +309,7 @@ NODE_ENV=production
 
 ## 📝 Lizenz
 
-Dieses Projekt ist unter der MIT-Lizenz lizenziert - siehe [LICENSE](LICENSE) Datei für Details.
+Dieses Projekt deklariert die MIT-Lizenz in `package.json`; eine separate `LICENSE`-Datei ist derzeit nicht im Repository enthalten.
 
 ## 📧 Support
 

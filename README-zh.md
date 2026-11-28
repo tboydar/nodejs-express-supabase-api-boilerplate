@@ -1,20 +1,26 @@
 # 電商 Demo API
 
-使用 Node.js、Express.js、PostgreSQL 和 Supabase 建構的生產就緒電商後端 API。此專案展示了完整的電商後端功能，包含商品管理、用戶認證、購物車和訂單管理。
+[English](README.md) | [正體中文](README-zh.md) | [Deutsch](README-DE.md)
+
+使用 Node.js、Express.js、PostgreSQL、Drizzle ORM 和 Supabase 建構的電商後端 API demo／boilerplate。此專案包含商品與分類管理、用戶認證、購物車、訂單管理、資料庫遷移、種子資料、測試，以及仍在完善中的多語系伺服器端渲染商店頁面。
+
+此 repository 主要作為學習專案與 boilerplate，而非可直接上線的 production 電商平台。
 
 ## 🚀 功能特色
 
 ### 核心電商功能
 - **商品管理**: CRUD 操作、分類、庫存追蹤
-- **用戶認證**: 註冊、登入，整合 Supabase Auth
+- **用戶認證**: 註冊、登入、refresh token、個人資料管理
 - **購物車**: 新增/移除商品、數量管理
 - **訂單管理**: 下單、訂單歷史、狀態追蹤
-- **模擬支付**: Demo 用途的模擬支付流程
+- **模擬支付狀態**: Demo 用途的模擬支付狀態處理
+- **多語系內容**: 英文、正體中文、德文的翻譯資料表與 locale 檔
 
 ### 技術特色
-- **RESTful API 設計**: 乾淨、一致的 API 端點
-- **資料庫遷移**: PostgreSQL 架構管理，使用 node-pg-migrate
-- **身份驗證**: 基於 JWT 的認證，整合 Supabase
+- **RESTful API 設計**: `/api/v1` 下的版本化端點
+- **Drizzle ORM**: 型別感知的 schema 定義與查詢工具
+- **資料庫遷移**: 使用 node-pg-migrate 管理的 SQL migration 檔
+- **身份驗證**: JWT 認證 middleware；schema 設計可搭配 Supabase
 - **請求驗證**: 輸入驗證和清理
 - **錯誤處理**: 集中式錯誤處理中間件
 - **測試**: 使用 Jest 和 Supertest 的完整測試套件
@@ -23,8 +29,9 @@
 ## 🛠️ 技術棧
 
 - **後端**: Node.js, Express.js
-- **資料庫**: PostgreSQL (透過 Supabase)
-- **身份驗證**: Supabase Auth
+- **資料庫**: PostgreSQL (本機、自架或 Supabase)
+- **ORM**: Drizzle ORM
+- **身份驗證**: JWT，搭配 Supabase 相容的 schema 設計
 - **測試**: Jest, Supertest
 - **套件管理器**: pnpm
 - **容器化**: Docker & Docker Compose
@@ -33,9 +40,9 @@
 ## 📦 快速開始
 
 ### 前置需求
-- Node.js (v16 或更高版本)
+- Node.js 16+（建議使用 Node.js 18 或更高版本）
 - pnpm
-- Docker & Docker Compose (用於本地開發)
+- Docker & Docker Compose (用於本機開發)
 
 ### 安裝
 
@@ -56,35 +63,43 @@
    # 編輯 .env 檔案設定您的配置
    ```
 
-4. **使用 Docker 啟動 (推薦)**
+4. **啟動 PostgreSQL**
+
+   目前的 migrations 需要 Supabase 相容的 PostgreSQL 資料庫。Compose 服務仍可提供一般本機 PostgreSQL 供實驗：
    ```bash
-   docker-compose up
+   docker compose up -d postgres
    ```
 
-   或 **本地啟動**:
+   Compose 資料庫的本機連線字串為：
+   ```
+   postgresql://postgres:postgres@localhost:5432/ecommerce_db
+   ```
+
+5. **執行遷移並載入 demo 資料**
    ```bash
-   # 執行資料庫遷移
    pnpm migrate:up
-   
-   # 載入模擬資料
    pnpm db:seed
-   
-   # 啟動開發伺服器
+   ```
+
+   注意：目前 SQL migrations 參照 Supabase 的 `auth.users` 資料表，預期用於 Supabase 相容資料庫；若使用一般 PostgreSQL，必須先有對應的 `auth` schema 物件，否則無法原樣執行。
+
+6. **啟動開發伺服器**
+   ```bash
    pnpm dev
    ```
 
-API 將在 `http://localhost:3000` 運行
+健康檢查端點為 `http://localhost:3000/health`，API 掛載在 `http://localhost:3000/api/v1`。
 
 ## 🔧 可用指令
 
 ```bash
 # 開發
 pnpm dev                    # 啟動開發伺服器
-pnpm start                  # 啟動生產伺服器
+pnpm start                  # 啟動 production 伺服器
 
 # 資料庫
 pnpm migrate:up            # 執行資料庫遷移
-pnpm migrate:down          # 回滾上一個遷移
+pnpm migrate:down          # 復原上一個遷移
 pnpm migrate:create        # 建立新的遷移
 pnpm db:seed               # 載入模擬資料
 
@@ -93,17 +108,17 @@ pnpm test                   # 執行所有測試
 pnpm test:watch            # 監看模式執行測試
 pnpm test:coverage         # 執行測試並產生覆蓋率報告
 
-# 代碼品質
+# 程式碼品質
 pnpm lint                  # 執行 ESLint
-pnpm lint:fix              # 修復 linting 問題
-pnpm format                # 使用 Prettier 格式化代碼
+pnpm lint:fix              # 修正 linting 問題
+pnpm format                # 使用 Prettier 格式化程式碼
 
 # Docker
 docker-compose up          # 啟動 API + Postgres
 docker-compose down        # 停止容器
 ```
 
-## 📚 API 文檔
+## 📚 API 文件
 
 ### 基礎 URL
 ```
@@ -138,8 +153,8 @@ Authorization: Bearer <your-jwt-token>
 #### 購物車
 - `GET /cart` - 取得購物車內容
 - `POST /cart` - 新增商品到購物車
-- `PUT /cart/:id` - 更新購物車商品數量
-- `DELETE /cart/:id` - 從購物車移除商品
+- `PUT /cart/:itemId` - 更新購物車商品數量
+- `DELETE /cart/:itemId` - 從購物車移除商品
 
 #### 訂單
 - `POST /orders` - 建立新訂單
@@ -156,7 +171,54 @@ Authorization: Bearer <your-jwt-token>
 - **orders** - 訂單資訊
 - **order_items** - 訂單明細
 
+## 📁 專案結構
+
+```text
+.
+├── src/
+│   ├── config/          # 環境、資料庫、Drizzle、Supabase 設定
+│   ├── controllers/     # 認證、商品、購物車、訂單的 request handlers
+│   ├── middleware/      # 認證、驗證、i18n、錯誤處理
+│   ├── models/          # Drizzle schema 與資料存取模型
+│   ├── routes/          # API 與伺服器端渲染頁面路由
+│   ├── utils/           # JWT 工具
+│   ├── views/           # EJS layouts、pages、partials
+│   └── index.js         # Express 應用程式入口
+├── migrations/          # SQL 資料庫遷移
+├── seeds/               # Demo 種子資料
+├── tests/               # Jest model 與 integration 測試
+├── scripts/             # 安裝與測試輔助腳本
+├── locales/             # i18n locale 檔
+├── docker-compose.yml   # 本機 PostgreSQL/API 服務
+├── Dockerfile           # 容器映像定義
+└── .env.example         # 環境變數範本
+```
+
+## 🐳 Docker 說明
+
+只啟動 PostgreSQL 服務可用於實驗，或在下方所述 schema 不一致修正後用於開發：
+
+```bash
+docker compose up -d postgres
+docker compose down
+```
+
+目前 repository 以 pnpm 為主並包含 `pnpm-lock.yaml`，但部分 Docker／helper scripts 仍使用 npm；在修正這個套件管理不一致前，完整的 `docker-compose up` API 工作流程應視為實驗性。
+
+## ⚠️ 目前已知的實作缺口
+
+此 repository 可作為起點，但要視為可端到端運作的應用程式前，仍需先處理這些不一致：
+
+- SQL migrations 採用 Supabase 相容的 `profiles`／`auth.users` 設計，但 `src/models/users.js` 預期另有包含密碼與 email 驗證欄位的 `users` 資料表。
+- 部分伺服器端渲染路由參照尚未存在的 EJS templates。
+- 完整 Docker／helper-script 流程混用 pnpm 與 npm，但 repository 的 lockfile 是 `pnpm-lock.yaml`。
+- 版面 layout 參照 `/js/app.js`，但 repository 目前未包含對應的 public JavaScript asset。
+- Jest 設定同時存在於 `jest.config.js` 與 `package.json` 的 `jest` key，因此 Jest 在執行測試前就會停止；需先選定或移除其中一個設定來源。
+- ESLint 目前回報 `src/models/categories.js` 與 `src/models/profiles.js` 缺少 imports，並存在其他 unused-variable 錯誤。
+
 ## 🧪 測試
+
+測試會透過 Drizzle 連接真實 PostgreSQL 資料庫。執行前請先建立測試資料庫並設定測試用 `DATABASE_URL`。
 
 執行完整測試套件：
 ```bash
@@ -209,7 +271,7 @@ NODE_ENV=production
 
 ## 📝 授權
 
-此專案採用 MIT 授權 - 詳情請參閱 [LICENSE](LICENSE) 檔案。
+此專案在 `package.json` 中宣告採用 MIT 授權；目前 repository 尚未包含獨立的 `LICENSE` 檔案。
 
 ## 📧 支援
 

@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "電商展示平台",
-    "description": "使用 Node.js 和 Express 構建的現代電商平台",
+    "description": "使用 Node.js 和 Express 建構的現代電商平台",
     "welcome": "歡迎來到我們的商店"
   },
   "navigation": {

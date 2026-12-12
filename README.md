@@ -4,7 +4,7 @@
 
 An Express and PostgreSQL starter for a multilingual catalog, cart, and order API. Explore the [API routes](src/routes/index.js), [Drizzle schema](src/models/schema.js), and [storefront views](src/views/) side by side.
 
-**Project status**  This is a learning project with mock payments. The migrations rely on Supabase Auth and the current user model expects a different schema. Review the [implementation gaps](#-current-implementation-gaps) before trying an end-to-end checkout.
+**Project status**  This is a learning project with mock payments. The migrations rely on Supabase Auth and the current user model expects a different schema. Review the [implementation gaps](#current-implementation-gaps) before trying an end-to-end checkout.
 
 ## 🚀 Features
 
@@ -289,7 +289,7 @@ docker compose down
 
 Before relying on the full containerized API workflow, review the image build configuration: the repository is pnpm-based and contains `pnpm-lock.yaml`, while parts of the existing Docker/scripts setup still use npm. Treat the full `docker-compose up` workflow as experimental until that packaging mismatch is resolved.
 
-## ⚠️ Current Implementation Gaps
+## Current Implementation Gaps
 
 This repository is useful as a starting point, but several inconsistencies should be resolved before treating it as a working end-to-end application:
 

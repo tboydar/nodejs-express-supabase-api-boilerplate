@@ -81,6 +81,12 @@ Dieses Repository ist als Lernprojekt und Boilerplate gedacht, nicht als produkt
 
 Der Health-Check ist unter `http://localhost:3000/health` verfügbar; API-Routen liegen unter `http://localhost:3000/api/v1`.
 
+### Vorhandene Drizzle-Snapshots
+
+Drizzle ORM 0.45 verwendet hier Drizzle Kit 0.31. Falls lokal Snapshots von Kit 0.20 vorhanden sind, sichern Sie `drizzle/` und führen Sie vor `pnpm db:generate` einmal `pnpm exec drizzle-kit up` aus. Bei einem frischen Klon entfällt dieser Schritt.
+
+Verwenden Sie `pnpm migrate:up` für die SQL-Dateien in [migrations/](migrations/) einschließlich Zugriffsregeln und Funktionen. Der optionale Befehl `pnpm db:migrate` führt `drizzle-kit push` für die konfigurierte Datenbank aus. Prüfen Sie die vorgeschlagenen Änderungen zuerst in einer temporären Testdatenbank.
+
 ## 🔧 Verfügbare Skripte
 
 ```bash

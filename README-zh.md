@@ -81,6 +81,12 @@
 
 健康檢查端點為 `http://localhost:3000/health`，API 掛載在 `http://localhost:3000/api/v1`。
 
+### 升級舊版 Drizzle 快照
+
+Drizzle ORM 0.45 搭配 Drizzle Kit 0.31。若曾用 Kit 0.20 在本機產生快照，請先備份 `drizzle/`，執行一次 `pnpm exec drizzle-kit up`，再執行 `pnpm db:generate`。新下載的專案可以略過快照升級。
+
+使用 `pnpm migrate:up` 套用 [migrations/](migrations/) 的 SQL、存取政策與函式。`pnpm db:migrate` 則會對指定的資料庫執行 `drizzle-kit push`。請先在可丟棄的測試資料庫確認變更內容。
+
 ## 🔧 可用指令
 
 ```bash

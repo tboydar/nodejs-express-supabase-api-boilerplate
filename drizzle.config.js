@@ -3,9 +3,9 @@ require('dotenv').config();
 module.exports = {
   schema: './src/models/schema.js',
   out: './drizzle',
-  driver: 'pg',
+  dialect: 'postgresql',
   dbCredentials: {
-    connectionString: process.env.DATABASE_URL,
+    url: process.env.DATABASE_URL,
   },
   verbose: true,
   strict: true,

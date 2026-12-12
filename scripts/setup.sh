@@ -99,32 +99,10 @@ create_env_file() {
     
     if [ ! -f ".env" ]; then
         print_status "Creating .env file from template..."
-        cat > .env << 'EOF'
-# Environment
-NODE_ENV=development
-PORT=3000
-
-# Database
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ecommerce_db
-
-# JWT Secrets (Change these in production!)
-JWT_SECRET=your-super-secret-jwt-key-change-in-production
-JWT_REFRESH_SECRET=your-super-secret-refresh-key-change-in-production
-
-# Rate Limiting
-RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX=100
-
-# API Configuration
-API_PREFIX=/api/v1
-
-# Optional: Supabase Configuration
-# SUPABASE_URL=your_supabase_url
-# SUPABASE_ANON_KEY=your_supabase_anon_key
-# SUPABASE_SERVICE_KEY=your_supabase_service_key
-EOF
+        # Keep local setup aligned with the documented settings.
+        (umask 077 && cp .env.example .env)
         print_success ".env file created"
-        print_warning "Please update the .env file with your actual configuration values!"
+        print_warning "Set DATABASE_URL, JWT_SECRET and a separate JWT_REFRESH_SECRET in .env before starting the API."
     else
         print_success ".env file already exists"
     fi

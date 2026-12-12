@@ -2,9 +2,9 @@
 
 [English](README.md) | [正體中文](README-zh.md) | [Deutsch](README-DE.md)
 
-A demo e-commerce backend API built with Node.js, Express.js, PostgreSQL, Drizzle ORM, and Supabase. The project includes product and category management, user authentication, shopping cart, order management, database migrations, seed data, tests, and the beginnings of a multilingual server-rendered storefront.
+An Express and PostgreSQL starter for a multilingual catalog, cart, and order API. Explore the [API routes](src/routes/index.js), [Drizzle schema](src/models/schema.js), and [storefront views](src/views/) side by side.
 
-This repository is intended as a learning project and boilerplate rather than a production-ready commerce platform.
+**Project status**  This is a learning project with mock payments. The migrations rely on Supabase Auth and the current user model expects a different schema. Review the [implementation gaps](#-current-implementation-gaps) before trying an end-to-end checkout.
 
 ## 🚀 Features
 
@@ -45,13 +45,13 @@ This repository is intended as a learning project and boilerplate rather than a 
 ### Prerequisites
 - Node.js 18 or higher is recommended (the package metadata allows Node.js 16+)
 - pnpm
-- PostgreSQL 15+; a Supabase-compatible database is required for the current migrations
+- PostgreSQL 15+ with the Supabase Auth schema for the supplied migrations
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/tboydar/nodejs-express-supabase-api-boilerplate.git
    cd nodejs-express-supabase-api-boilerplate
    ```
 
@@ -62,21 +62,14 @@ This repository is intended as a learning project and boilerplate rather than a 
 
 3. **Create your environment file**
    ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and set at least `DATABASE_URL` and `JWT_SECRET`.
-
-4. **Start PostgreSQL**
-
-   Use a Supabase-compatible PostgreSQL database for the current migrations. The Compose service can still provide a plain local PostgreSQL instance for experimentation:
-   ```bash
-   docker compose up -d postgres
+   [ -f .env ] || cp .env.example .env
    ```
 
-   The Compose database uses these local credentials:
-   ```
-   postgresql://postgres:postgres@localhost:5432/ecommerce_db
-   ```
+   Set `DATABASE_URL` to a dedicated development database. Generate a new random `JWT_SECRET` and a separate `JWT_REFRESH_SECRET` in [your local environment](.env.example). Keep privileged keys out of client code and source control.
+
+4. **Check the database schema**
+
+   The [first migration](migrations/001_initial_schema.sql) references `auth.users`. The bundled Compose database is plain PostgreSQL and lacks that table. The [user model](src/models/users.js) also expects a separate `users` table. Review these differences before testing authentication.
 
 5. **Run migrations and seed demo data**
    ```bash
@@ -84,14 +77,12 @@ This repository is intended as a learning project and boilerplate rather than a 
    pnpm db:seed
    ```
 
-   Important: the current SQL migrations reference Supabase's `auth.users` table. They are intended for a Supabase-compatible database; they will not run unchanged against a plain PostgreSQL database unless equivalent `auth` schema objects exist.
-
 6. **Start the development server**
    ```bash
    pnpm dev
    ```
 
-The API health check is available at `http://localhost:3000/health`, and API routes are mounted under `http://localhost:3000/api/v1`.
+Run `curl -fsS http://localhost:3000/health` and look for `"status":"OK"`. This checks that Express is responding. Exercise the routes under `/api/v1` separately to check the database integration.
 
 ## ⚙️ Configuration
 
@@ -283,7 +274,7 @@ pnpm test:coverage
 
 ## 🐳 Docker Notes
 
-The repository includes both a `Dockerfile` and `docker-compose.yml`. Starting only the PostgreSQL service is useful for experimentation, or for development after the schema mismatch described below is resolved:
+The [Compose file](docker-compose.yml) publishes the demo ports on loopback and reads JWT signing values from your local environment. Its PostgreSQL service uses public development credentials. Use this standalone database only for local experiments.
 
 ```bash
 docker compose up -d postgres

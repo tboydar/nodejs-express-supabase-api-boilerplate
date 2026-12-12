@@ -42,13 +42,13 @@ Dieses Repository ist als Lernprojekt und Boilerplate gedacht, nicht als produkt
 ### Voraussetzungen
 - Node.js 16+ (Node.js 18 oder höher empfohlen)
 - pnpm
-- Docker & Docker Compose (für lokale Entwicklung)
+- PostgreSQL mit Supabase-Auth-Schema für die mitgelieferten Migrationen
 
 ### Installation
 
 1. **Repository klonen**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/tboydar/nodejs-express-supabase-api-boilerplate.git
    cd nodejs-express-supabase-api-boilerplate
    ```
 
@@ -59,29 +59,20 @@ Dieses Repository ist als Lernprojekt und Boilerplate gedacht, nicht als produkt
 
 3. **Umgebung einrichten**
    ```bash
-   cp .env.example .env
-   # Bearbeiten Sie .env mit Ihrer Konfiguration
+   [ -f .env ] || cp .env.example .env
    ```
 
-4. **PostgreSQL starten**
+   Setzen Sie `DATABASE_URL` in der lokalen Kopie der [Vorlage](.env.example) auf eine eigene Entwicklungsdatenbank. Erzeugen Sie jeweils einen eigenen Zufallswert für `JWT_SECRET` und `JWT_REFRESH_SECRET`. Bewahren Sie privilegierte Schlüssel außerhalb von Git und Client-Code auf.
 
-   Für die aktuellen Migrationen benötigen Sie eine Supabase-kompatible PostgreSQL-Datenbank. Der Compose-Service kann weiterhin eine reine lokale PostgreSQL-Instanz für Experimente bereitstellen:
-   ```bash
-   docker compose up -d postgres
-   ```
+4. **Datenbankschema prüfen**
 
-   Die Compose-Datenbank verwendet diese lokale Verbindungszeichenfolge:
-   ```
-   postgresql://postgres:postgres@localhost:5432/ecommerce_db
-   ```
+   Die [erste Migration](migrations/001_initial_schema.sql) verweist auf `auth.users`. Diese Tabelle fehlt in der mitgelieferten Compose-Datenbank. Das [Benutzermodell](src/models/users.js) erwartet zusätzlich eine Tabelle namens `users`. Prüfen Sie diese Unterschiede vor dem Test der Anmeldung.
 
 5. **Migrationen ausführen und Demo-Daten laden**
    ```bash
    pnpm migrate:up
    pnpm db:seed
    ```
-
-   Wichtig: Die aktuellen SQL-Migrationen verweisen auf Supabases Tabelle `auth.users`. Sie sind für eine Supabase-kompatible Datenbank vorgesehen und laufen gegen eine reine PostgreSQL-Datenbank nur dann unverändert, wenn entsprechende `auth`-Schema-Objekte vorhanden sind.
 
 6. **Entwicklungsserver starten**
    ```bash
@@ -259,7 +250,8 @@ SUPABASE_ANON_KEY=ihr-anon-key
 SUPABASE_SERVICE_ROLE_KEY=ihr-service-role-key
 
 # JWT
-JWT_SECRET=ihr-jwt-geheimschlüssel
+JWT_SECRET=
+JWT_REFRESH_SECRET=
 
 # App
 PORT=3000

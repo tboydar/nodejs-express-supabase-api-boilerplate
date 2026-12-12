@@ -42,13 +42,13 @@
 ### 前置需求
 - Node.js 16+（建議使用 Node.js 18 或更高版本）
 - pnpm
-- Docker & Docker Compose (用於本機開發)
+- 執行內附遷移需要具備 Supabase Auth 結構的 PostgreSQL 資料庫
 
 ### 安裝
 
 1. **複製專案**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/tboydar/nodejs-express-supabase-api-boilerplate.git
    cd nodejs-express-supabase-api-boilerplate
    ```
 
@@ -59,29 +59,20 @@
 
 3. **環境設定**
    ```bash
-   cp .env.example .env
-   # 編輯 .env 檔案設定您的配置
+   [ -f .env ] || cp .env.example .env
    ```
 
-4. **啟動 PostgreSQL**
+   在 [環境範本](.env.example) 的本機副本設定 `DATABASE_URL`，指向獨立的開發資料庫。請為 `JWT_SECRET` 與 `JWT_REFRESH_SECRET` 分別產生不同的隨機值。請勿將高權限金鑰提交至 Git 或提供給前端。
 
-   目前的 migrations 需要 Supabase 相容的 PostgreSQL 資料庫。Compose 服務仍可提供一般本機 PostgreSQL 供實驗：
-   ```bash
-   docker compose up -d postgres
-   ```
+4. **確認資料庫結構**
 
-   Compose 資料庫的本機連線字串為：
-   ```
-   postgresql://postgres:postgres@localhost:5432/ecommerce_db
-   ```
+   [第一份遷移](migrations/001_initial_schema.sql) 參照 `auth.users`。Compose 提供的一般 PostgreSQL 缺少這張表，[使用者模型](src/models/users.js) 另需 `users` 資料表。測試登入前請先確認這兩項差異。
 
 5. **執行遷移並載入 demo 資料**
    ```bash
    pnpm migrate:up
    pnpm db:seed
    ```
-
-   注意：目前 SQL migrations 參照 Supabase 的 `auth.users` 資料表，預期用於 Supabase 相容資料庫；若使用一般 PostgreSQL，必須先有對應的 `auth` schema 物件，否則無法原樣執行。
 
 6. **啟動開發伺服器**
    ```bash
@@ -248,7 +239,8 @@ SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 # JWT
-JWT_SECRET=your-jwt-secret
+JWT_SECRET=
+JWT_REFRESH_SECRET=
 
 # 應用程式
 PORT=3000

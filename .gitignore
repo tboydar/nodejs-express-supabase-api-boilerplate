@@ -55,10 +55,8 @@ jspm_packages/
 
 # Environment variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
 # Parcel-bundler cache
 .cache
@@ -117,8 +115,8 @@ ehthumbs.db
 Thumbs.db
 
 # Docker
-.dockerignore
 docker-compose.override.yml
+uploads/
 
 # Logs
 logs
@@ -133,7 +131,7 @@ logs
 tmp/
 temp/
 
-# AI assistance files (avoid revealing AI-assisted development)
+# Local development settings
 CLAUDE.md
 .claude/
 

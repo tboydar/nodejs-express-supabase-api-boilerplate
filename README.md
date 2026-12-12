@@ -259,6 +259,32 @@ Migration files live in `migrations/`; the corresponding Drizzle schema lives in
 └── .env.example         # Environment variable template
 ```
 
+## Check the migration prerequisites and policy coverage
+
+On a disposable database, run this read-only query with the migration role before applying the SQL files. The [PostgreSQL lookup functions](https://www.postgresql.org/docs/17/functions-info.html) return `NULL` for missing objects.
+
+```sql
+SELECT to_regclass('auth.users') AS auth_users,
+       to_regprocedure('auth.uid()') AS uid_function,
+       to_regprocedure('auth.jwt()') AS jwt_function;
+```
+
+The [profiles foreign key](migrations/001_initial_schema.sql) needs the first object. The [policies](migrations/002_rls_policies.sql) use both functions. Resolve missing objects in your test environment before migrating.
+
+After applying the three migrations to a fresh database, check which tables have row-level security enabled.
+
+```sql
+SELECT relname, relrowsecurity
+FROM pg_class
+WHERE relnamespace = 'public'::regnamespace
+  AND relname IN ('categories', 'products', 'profiles', 'cart_items',
+                  'orders', 'order_items', 'category_translations',
+                  'product_translations', 'supported_languages')
+ORDER BY relname;
+```
+
+Expect six enabled flags. The [multilingual migration](migrations/003_multilingual_schema.sql) creates the other three tables later. Review their grants and access policies before exposing them through a data API. These flags alone cannot establish what a particular user may read or write.
+
 ## 🧪 Testing
 
 The tests use a real PostgreSQL database through Drizzle. Create a test database and provide a test `DATABASE_URL` before running them. `scripts/test.sh` can create a `.env.test` template, but you should review the database name and credentials before use.
